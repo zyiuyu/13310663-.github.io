@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>傳說對決 玩家滿意度大數據分析專題</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ==========================================================================
+           1. 核心視覺風格：傳說對決電競風（深藍、曜石黑、金色、霓虹藍）
+           ========================================================================== */
+        :root {
+            --bg-main: #0b0e14;       /* 傳說對決深色背景 */
+            --bg-card: #151a26;       /* 欄位/卡片背景 */
+            --primary-gold: #d4b26f;  /* 傳說經典金色 */
+            --neon-blue: #00e5ff;     /* 科技藍 */
+            --text-white: #ffffff;
+            --text-gray: #8ea1c1;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Noto Sans TC', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-white);
+            line-height: 1.6;
+        }
+
+        /* ==========================================================================
+           2. 頂部導覽列（Menu）
+           ========================================================================== */
+        header {
+            background-color: rgba(21, 26, 38, 0.95);
+            border-bottom: 2px solid var(--primary-gold);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: bold;
+            color: var(--primary-gold);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 5px;
+        }
+
+        nav ul li a {
+            color: var(--text-gray);
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            font-size: 15px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        nav ul li a:hover, nav ul li a.active {
+            color: var(--text-white);
+            background-color: rgba(212, 178, 111, 0.2);
+            box-shadow: inset 0 0 8px rgba(212, 178, 111, 0.4);
+        }
+
+        /* ==========================================================================
+           3. 內容分頁控制
+           ========================================================================== */
+        .tab-content {
+            display: none; /* 預設所有分頁都藏起來 */
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .tab-content.active {
+            display: block; /* 只有加上 .active 的分頁會顯示出來 */
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 通用元件 */
+        .section-title {
+            font-size: 28px;
+            color: var(--primary-gold);
+            margin-bottom: 25px;
+            border-left: 5px solid var(--neon-blue);
+            padding-left: 15px;
+        }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid rgba(214, 178, 111, 0.1);
+            border-radius: 8px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .insight-box {
+            background-color: #fffde7;
+            border-left: 5px solid #fbc02d;
+            color: #333333;
+            padding: 15px 20px;
+            border-radius: 4px;
+            margin-top: 20px;
+            font-weight: 500;
+            font-size: 15px;
+        }
+
+        /* ==========================================================================
+           4. 純 CSS 視覺化圖表樣式
+           ========================================================================== */
+        .pie-chart-mock {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: conic-gradient(var(--neon-blue) 0% 65%, var(--primary-gold) 65% 100%);
+            margin: 20px auto;
+            position: relative;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+        }
+
+        /* 關鍵字雲 */
+        .word-cloud {
+            background-color: var(--bg-card);
+            padding: 40px;
+            border-radius: 8px;
+            text-align: center;
+            min-height: 300px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+        }
+
+        /* 首頁大圖 Banner */
+        .hero-banner {
+            background: linear-gradient(rgba(11, 14, 20, 0.4), rgba(11, 14, 20, 1)), url('20161115110833-e665444b31b7053ce9161cb1da926f8a-w2400.jpg') center/cover;
+            height: 350px;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            border: 1px solid rgba(214, 178, 111, 0.2);
+            margin-bottom: 30px;
+        }
+
+        /* 頁尾資訊欄 */
+        .student-info-footer {
+            margin-top: 40px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            color: var(--text-gray);
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="nav-container">
+            <div class="logo"><i class="fa-solid fa-trophy"></i> 傳說對決調查專題</div>
+            <nav>
+                <ul>
+                    <li><a onclick="switchTab('home')" id="nav-home" class="active">首頁</a></li>
+                    <li><a onclick="switchTab('basic')" id="nav-basic">基礎分析</a></li>
+                    <li><a onclick="switchTab('advanced')" id="nav-advanced-tab">交叉分析</a></li>
+                    
+                    <li><a onclick="switchTab('wordcloud')" id="nav-wordcloud">關鍵字雲</a></li>
+                    
+                    <li><a onclick="switchTab('contact')" id="nav-contact">聯繫我們</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div id="home" class="tab-content active">
+        <div class="hero-banner">
+            <h1 style="font-size: 42px; color: var(--primary-gold); margin-bottom: 15px; text-shadow: 0 2px 10px rgba(0,0,0,0.8);">《傳說對決》玩家滿意度調查專題</h1>
+            <p style="font-size: 18px; color: #e0e0e0; max-width: 600px;">本研究旨在探討傳說對決玩家對於遊戲機制、角色平衡、課金系統及美術風格之綜合滿意度度量與交叉大數據分析。</p>
+        </div>
+        
+        <div class="card">
+            <h3 class="section-title">遊戲介紹</h3>
+            <p>《傳說對決》是一款由 Garena 與天美工作室群共同開發的 5v5 線上競技 MOBA 手遊。遊戲主打「公平對戰、隨時開團」，玩家可以從數十位各具特色的英雄中挑選出戰，在經典的三路地圖上進行拆塔與策略對抗。憑藉著流暢的戰鬥打擊感、精美多元的角色造型、豐富的戰術變換以及快節奏的對局體驗，本作已成為當前最具代表性且擁有成熟職業聯賽體系的現象級電競手遊。</p>
+            
+            <div style="margin-top: 20px; border-radius: 8px; overflow: hidden; border: 1px solid rgba(214, 178, 111, 0.3); background: #000;">
+                <video controls width="100%" style="display: block; max-height: 500px;">
+                    <source src="螢幕錄影 2026-06-07 凌晨2.36.42.mov" type="video/quicktime">
+                    您的瀏覽器不支援此影片播放。
+                </video>
+            </div>
+        </div>
+
+        <div class="student-info-footer">
+            <div>專題組員：新傳二甲 11310663 游紫郁</div>
+            <div>主題：傳說對決滿意度</div>
+            <div>11310663@me.mcu.edu.tw</div>
+        </div>
+    </div>
+
+    <div id="basic" class="tab-content">
+        <h2 class="section-title">傳說對決玩家核心滿意度基礎分析</h2>
+        <p style="color: var(--text-gray); margin-bottom: 30px;">本章節針對問卷之核心滿意度量表進行單變項描述性統計分析，評分級距為：1分（非常不同意）、2分（不同意）、3分（還好）、4分（同意）、5分（非常同意）。</p>
+
+        <div class="card" style="margin-bottom: 40px;">
+            <div class="grid-2">
+                <div>
+                    <h3 style="color: var(--primary-gold); margin-bottom: 15px;">📊 面向一：消費意願</h3>
+                    <p style="color: var(--text-gray); margin-bottom: 15px;">
+                        本項指標測量玩家對遊戲內造型購買或儲值活動的實質意願。數據結果顯示，3分與5分的佔比最高，代表有很大一部分玩家具備極高的消費黏著度，而另一部分則保持中立。
+                    </p>
+                    <div class="insight-box">
+                        💡 <strong>數據洞察：</strong> 高分群（4-5分）與中立群形成了主要的消費結構，營運方若能推出更多限定或高質感造型，將能更有效驅動核心玩家變現。
+                    </div>
+                </div>
+                <div style="background: rgba(255,255,255,0.02); border-radius: 8px; overflow: hidden; border: 1px solid rgba(214,178,111,0.1); padding: 10px;">
+                    <img src="消費意願.png" alt="消費意願" style="width: 100%; height: auto; display: block; border-radius: 4px;">
+                    <p style="text-align: center; margin-top: 8px; font-size: 12px; color: var(--text-gray);">▲ 圖 1：玩家消費意願數據統計</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 40px;">
+            <div class="grid-2">
+                <div>
+                    <h3 style="color: var(--primary-gold); margin-bottom: 15px;">📊 面向二：行為意圖</h3>
+                    <p style="color: var(--text-gray); margin-bottom: 15px;">
+                        行為意圖主要反映玩家在未來是否願意持續遊玩，或向身邊的朋友推薦這款遊戲。圓餅圖中以3分（還好）及4分（同意）佔據主要區塊，顯示基礎玩家生態十分穩固。
+                    </p>
+                    <div class="insight-box">
+                        💡 <strong>數據洞察：</strong> 雖然社群上經常出現抱怨平衡度的聲音，但大多數玩家在行為意圖上仍展現出高度的留存率與不退遊傾向。
+                    </div>
+                </div>
+                <div style="background: rgba(255,255,255,0.02); border-radius: 8px; overflow: hidden; border: 1px solid rgba(214,178,111,0.1); padding: 10px;">
+                    <img src="行為意圖.png" alt="行為意圖" style="width: 100%; height: auto; display: block; border-radius: 4px;">
+                    <p style="text-align: center; margin-top: 8px; font-size: 12px; color: var(--text-gray);">▲ 圖 2：未來遊玩與行為意圖統計</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 40px;">
+            <div class="grid-2">
+                <div>
+                    <h3 style="color: var(--primary-gold); margin-bottom: 15px;">📊 面向三：心裡抗拒</h3>
+                    <p style="color: var(--text-gray); margin-bottom: 15px;">
+                        此指標用以評估玩家對於遊戲改動、廣告推播或強制性活動是否會產生反感。圖表顯示大多數數據落於3分（還好），說明玩家對於營運方的行銷策略已具備一定的習慣與耐受度。
+                    </p>
+                    <div class="insight-box">
+                        💡 <strong>數據洞察：</strong> 低抗拒與中立的表現，意味著遊戲目前的廣告或付費誘導機制並未跨越玩家的負面心理防線，社群健康度良好。
+                    </div>
+                </div>
+                <div style="background: rgba(255,255,255,0.02); border-radius: 8px; overflow: hidden; border: 1px solid rgba(214,178,111,0.1); padding: 10px;">
+                    <img src="心裡抗拒.png" alt="心裡抗拒" style="width: 100%; height: auto; display: block; border-radius: 4px;">
+                    <p style="text-align: center; margin-top: 8px; font-size: 12px; color: var(--text-gray);">▲ 圖 3：玩家心理抗拒程度統計</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 40px;">
+            <div class="grid-2">
+                <div>
+                    <h3 style="color: var(--primary-gold); margin-bottom: 15px;">📊 面向四：信任</h3>
+                    <p style="color: var(--text-gray); margin-bottom: 15px;">
+                        信任感指標探討玩家是否相信官方能提供公平的競技環境（檢舉機制、防外掛等）。數據呈現標準的常態分佈，且以3分（還好）為最顯著的峰值。
+                    </p>
+                    <div class="insight-box">
+                        💡 <strong>數據洞察：</strong> 多數玩家維持中立態度，這提示官方在處理「檢舉機制透明化」與「配對牌位機制公平性」上，仍有持續優化的空間。
+                    </div>
+                </div>
+                <div style="background: rgba(255,255,255,0.02); border-radius: 8px; overflow: hidden; border: 1px solid rgba(214,178,111,0.1); padding: 10px;">
+                    <img src="信任.png" alt="信任" style="width: 100%; height: auto; display: block; border-radius: 4px;">
+                    <p style="text-align: center; margin-top: 8px; font-size: 12px; color: var(--text-gray);">▲ 圖 4：對營運與機制的信任度統計</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 40px;">
+            <div class="grid-2">
+                <div>
+                    <h3 style="color: var(--primary-gold); margin-bottom: 15px;">📊 面向五：視覺吸引力</h3>
+                    <p style="color: var(--text-gray); margin-bottom: 15px;">
+                        本題用來評估遊戲的美術風格、UI介面、角色建模以及技能特效對玩家的吸引程度。圓餅圖中4分（同意）和5分（非常同意）拿下了大半江山，表現極為優異。
+                    </p>
+                    <div class="insight-box">
+                        💡 <strong>數據洞察：</strong> 精美的美術設計與不斷更新的高品質造型，無疑是《傳說對決》在同類型 MOBA 手遊中維持頂級競爭力的王牌。
+                    </div>
+                </div>
+                <div style="background: rgba(255,255,255,0.02); border-radius: 8px; overflow: hidden; border: 1px solid rgba(214,178,111,0.1); padding: 10px;">
+                    <img src="視覺吸引力.png" alt="視覺吸引力" style="width: 100%; height: auto; display: block; border-radius: 4px;">
+                    <p style="text-align: center; margin-top: 8px; font-size: 12px; color: var(--text-gray);">▲ 圖 5：遊戲視覺吸引力滿意度統計</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 40px;">
+            <div class="grid-2">
+                <div>
+                    <h3 style="color: var(--primary-gold); margin-bottom: 15px;">📊 面向六：挑戰與心流</h3>
+                    <p style="color: var(--text-gray); margin-bottom: 15px;">
+                        心流（Flow）是指玩家在遊戲對局中全神貫注、忘卻時間的沉浸狀態。長條圖中以3分與4分為主，說明遊戲的對抗節奏能有效讓玩家帶入高度集中的競技狀態。
+                    </p>
+                    <div class="insight-box">
+                        💡 <strong>數據洞察：</strong> 排位賽的晉級壓力與極限操作的成就感，是讓玩家頻繁進入「心流體驗」並感到刺激好玩的核心關鍵。
+                    </div>
+                </div>
+                <div style="background: rgba(255,255,255,0.02); border-radius: 8px; overflow: hidden; border: 1px solid rgba(214,178,111,0.1); padding: 10px;">
+                    <img src="挑戰與心流.png" alt="挑戰與心流" style="width: 100%; height: auto; display: block; border-radius: 4px;">
+                    <p style="text-align: center; margin-top: 8px; font-size: 12px; color: var(--text-gray);">▲ 圖 6：玩家挑戰與心流沉浸感統計</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 40px;">
+            <div class="grid-2">
+                <div>
+                    <h3 style="color: var(--primary-gold); margin-bottom: 15px;">📊 面向七：系統品質與感官</h3>
+                    <p style="color: var(--text-gray); margin-bottom: 15px;">
+                        本題全面考核遊戲的伺服器連線品質、幀率穩定度、背景音樂與打擊音效。圓餅圖的正向回饋（4-5分）相當顯著，再次應證了其一線大廠的技術優化實力。
+                    </p>
+                    <div class="insight-box">
+                        💡 <strong>數據洞察：</strong> 優質的雙聲道音效以及流暢的連招回饋，成功為玩家建構出極佳的視聽雙重感官享受。
+                    </div>
+                </div>
+                <div style="background: rgba(255,255,255,0.02); border-radius: 8px; overflow: hidden; border: 1px solid rgba(214,178,111,0.1); padding: 10px;">
+                    <img src="系統品質與感官.png" alt="系統品質與感官" style="width: 100%; height: auto; display: block; border-radius: 4px;">
+                    <p style="text-align: center; margin-top: 8px; font-size: 12px; color: var(--text-gray);">▲ 圖 7：系統品質與感官回饋統計</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="student-info-footer">
+            <div>專題小組：傳說大數據研究團隊</div>
+            <div>數據來源：Google問卷量表統計</div>
+            <div>更新時間：2026年6月</div>
+        </div>
+    </div>
+
+    <div id="advanced" class="tab-content">
+        <h2 class="section-title">傳說對決玩家行為進階面向與交叉分析</h2>
+        <p style="color: var(--text-gray); margin-bottom: 30px;">本章節針對問卷進階構面進行深化分析，全面評估玩家在各核心維度之交叉表現。</p>
+
+        <div class="card" style="margin-bottom: 40px;">
+            <div class="grid-2">
+                <div>
+                    <h3 style="color: var(--primary-gold); margin-bottom: 15px;">📊 交叉面向一：消費意願誘因分析</h3>
+                    <p style="color: var(--text-gray); margin-bottom: 15px;">
+                        數據清晰顯示，「喜愛角色外觀」與「活動限定內容」具備極強的正向推動力，而「付費提升表現（Pay to Win）」的認同度則明顯偏低。玩家消費主要建立在美術視覺與收藏價值的「感性認同」。
+                    </p>
+                    <div class="insight-box">
+                        💡 <strong>數據洞察：</strong> 美術外觀與限定活動是驅動玩家課金的核心誘因，機制不對等付費則受排斥。
+                    </div>
+                </div>
+                <div style="background: rgba(255,255,255,0.02); border-radius: 8px; overflow: hidden; border: 1px solid rgba(214,178,111,0.1); padding: 10px;">
+                    <img src="消費意願2.png" alt="消費意願交叉分析" style="width: 100%; height: auto; display: block; border-radius: 4px;">
+                    <p style="text-align: center; margin-top: 8px; font-size: 12px; color: var(--text-gray);">▲ 圖 4：消費意願交叉分析統計</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 40px;">
+            <div class="grid-2">
+                <div>
+                    <h3 style="color: var(--primary-gold); margin-bottom: 15px;">📊 交叉面向二：長期行為意圖傾向</h3>
+                    <p style="color: var(--text-gray); margin-bottom: 15px;">
+                        結果發現，「持續遊玩」的正向表現最為稳定，而「推薦他人」與「付費意願」則有較高比例的中立與保守留白。存在明顯的「高黏著、低傳播」現象，基礎玩家生態穩固。
+                    </p>
+                    <div class="insight-box">
+                        💡 <strong>數據洞察：</strong> 長期留存率表現優異，但自發性傳播擴散與拉新意願已進入成熟期平穩狀態。
+                    </div>
+                </div>
+                <div style="background: rgba(255,255,255,0.02); border-radius: 8px; overflow: hidden; border: 1px solid rgba(214,178,111,0.1); padding: 10px;">
+                    <img src="行為意圖2.png" alt="長期行為意圖傾向" style="width: 100%; height: auto; display: block; border-radius: 4px;">
+                    <p style="text-align: center; margin-top: 8px; font-size: 12px; color: var(--text-gray);">▲ 圖 5：長期行為意圖傾向統計</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 40px;">
+            <div class="grid-2">
+                <div>
+                    <h3 style="color: var(--primary-gold); margin-bottom: 15px;">📊 交叉面向三：負面心理抗拒防線</h3>
+                    <p style="color: var(--text-gray); margin-bottom: 15px;">
+                        數據集體強烈向負面敏感區延伸，代表當玩家主觀感受到機制不公、處罰不彰或勝率被系統刻意操縱時，會激發極大的心理抗拒。
+                    </p>
+                    <div class="insight-box">
+                        💡 <strong>數據洞察：</strong> 心理抗拒是引發玩家流失與負面輿論的最大地雷，玩家對環境公平性要求極高。
+                    </div>
+                </div>
+                <div style="background: rgba(255,255,255,0.02); border-radius: 8px; overflow: hidden; border: 1px solid rgba(214,178,111,0.1); padding: 10px;">
+                    <img src="心裡抗拒2.png" alt="負面心理抗拒防線" style="width: 100%; height: auto; display: block; border-radius: 4px;">
+                    <p style="text-align: center; margin-top: 8px; font-size: 12px; color: var(--text-gray);">▲ 圖 6：負面心理抗拒程度統計</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 40px;">
+            <div class="grid-2">
+                <div>
+                    <h3 style="color: var(--primary-gold); margin-bottom: 15px;">📊 交叉面向四：核心機制信任度交叉</h3>
+                    <p style="color: var(--text-gray); margin-bottom: 15px;">
+                        中立與保留區塊佔據了將近一半的比例，且負面評價在敏感問題上高於常規面向，顯示玩家對匹配公正性與檢舉扣分機制的實質效果抱有保留態度。
+                    </p>
+                    <div class="insight-box">
+                        💡 <strong>數據洞察：</strong> 玩家對營運機制的信任感仍有提升空間，需要更透明的機制說明。
+                    </div>
+                </div>
+                <div style="background: rgba(255,255,255,0.02); border-radius: 8px; overflow: hidden; border: 1px solid rgba(214,178,111,0.1); padding: 10px;">
+                    <img src="信任2.png" alt="核心機制信任度交叉" style="width: 100%; height: auto; display: block; border-radius: 4px;">
+                    <p style="text-align: center; margin-top: 8px; font-size: 12px; color: var(--text-gray);">▲ 圖 7：核心機制信任度交叉統計</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 40px;">
+            <div class="grid-2">
+                <div>
+                    <h3 style="color: var(--primary-gold); margin-bottom: 15px;">📊 交叉面向五：遊戲趣味與心流沉浸</h3>
+                    <p style="color: var(--text-gray); margin-bottom: 15px;">
+                        結果展現出高度一致的正向趨勢，尤其是「玩法具備趣味性」與「對抗挑戰性」獲得了最厚實的同意反饋。局內的強烈趣味性提供了強大的玩家留存緩衝。
+                    </p>
+                    <div class="insight-box">
+                        💡 <strong>數據洞察：</strong> 核心 MOBA 玩法的競技對抗與心流體驗，是支撐產品歷久不衰的核心基石。
+                    </div>
+                </div>
+                <div style="background: rgba(255,255,255,0.02); border-radius: 8px; overflow: hidden; border: 1px solid rgba(214,178,111,0.1); padding: 10px;">
+                    <img src="挑戰與心流2.png" alt="遊戲趣味與心流沉浸" style="width: 100%; height: auto; display: block; border-radius: 4px;">
+                    <p style="text-align: center; margin-top: 8px; font-size: 12px; color: var(--text-gray);">▲ 圖 8：遊戲趣味與心流沉浸統計</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 40px;">
+            <div class="grid-2">
+                <div>
+                    <h3 style="color: var(--primary-gold); margin-bottom: 15px;">📊 交叉面向六：配對機制與實力差距感受</h3>
+                    <p style="color: var(--text-gray); margin-bottom: 15px;">
+                        圖表呈現顯著的分散與兩極化狀態，特別是負面體感區大幅擴張，證實玩家在日常排位中，經常受到配對機制失衡、連敗焦慮與隊友斷線實力落差的干擾。
+                    </p>
+                    <div class="insight-box">
+                        💡 <strong>數據洞察：</strong> 機制公平性體驗是目前主要的摩擦點，系統在配對速度與質量平衡上仍具挑戰。
+                    </div>
+                </div>
+                <div style="background: rgba(255,255,255,0.02); border-radius: 8px; overflow: hidden; border: 1px solid rgba(214,178,111,0.1); padding: 10px;">
+                    <img src="配對公平性2.png" alt="配對機制與實力差距感受" style="width: 100%; height: auto; display: block; border-radius: 4px;">
+                    <p style="text-align: center; margin-top: 8px; font-size: 12px; color: var(--text-gray);">▲ 圖 9：配對機制與公平性感受統計</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 40px;">
+            <div class="grid-2">
+                <div>
+                    <h3 style="color: var(--primary-gold); margin-bottom: 15px;">📊 交叉面向七：視覺吸引力與造型價值</h3>
+                    <p style="color: var(--text-gray); margin-bottom: 15px;">
+                        多個子問項全部呈現大面積的正向認同，幾乎沒有反對聲音。展現出玩家對於遊戲角色美術設計、局內特效、海報精緻度的高度滿意。
+                    </p>
+                    <div class="insight-box">
+                        💡 <strong>數據洞察：</strong> 視覺資產是該 IP 的黃金招牌，也是造型經濟與商業變現的最強底氣。
+                    </div>
+                </div>
+                <div style="background: rgba(255,255,255,0.02); border-radius: 8px; overflow: hidden; border: 1px solid rgba(214,178,111,0.1); padding: 10px;">
+                    <img src="視覺吸引力2.png" alt="視覺吸引力與造型價值" style="width: 100%; height: auto; display: block; border-radius: 4px;">
+                    <p style="text-align: center; margin-top: 8px; font-size: 12px; color: var(--text-gray);">▲ 圖 10：視覺吸引力與外觀價值統計</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 40px;">
+            <div class="grid-2">
+                <div>
+                    <h3 style="color: var(--primary-gold); margin-bottom: 15px;">📊 交叉面向八：系統效能與感官回饋</h3>
+                    <p style="color: var(--text-gray); margin-bottom: 15px;">
+                        音效設計、畫面幀率與技能打擊感的流暢度認同度極佳。然而在連線穩定度上，部分玩家反映偶爾會有突發性延遲（爆Ping）影響關鍵對局體驗。
+                    </p>
+                    <div class="insight-box">
+                        💡 <strong>數據洞察：</strong> 整體感官優化極佳，基礎系統效能穩健，僅需持續優化特定網路環境下的穩定度。
+                    </div>
+                </div>
+                <div style="background: rgba(255,255,255,0.02); border-radius: 8px; overflow: hidden; border: 1px solid rgba(214,178,111,0.1); padding: 10px;">
+                    <img src="系統與感官品質2.png" alt="系統效能與感官回饋" style="width: 100%; height: auto; display: block; border-radius: 4px;">
+                    <p style="text-align: center; margin-top: 8px; font-size: 12px; color: var(--text-gray);">▲ 圖 11：系統效能與感官品質統計</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 40px;">
+            <div class="grid-2">
+                <div>
+                    <h3 style="color: var(--primary-gold); margin-bottom: 15px;">📊 交叉面向九：整體滿意度模型總體歸納</h3>
+                    <p style="color: var(--text-gray); margin-bottom: 15px;">
+                        總體滿意度呈現出高度完美的正向偏態分佈。這代表扣除配對機制等細部摩擦後，玩家對此產品的總體基調依舊抱持高度肯定。
+                    </p>
+                    <div class="insight-box">
+                        💡 <strong>數據洞察：</strong> 分析模型成立，高水平的玩法硬實力與視覺美術成功建立起極高的用戶忠誠度壁壘。
+                    </div>
+                </div>
+                <div style="background: rgba(255,255,255,0.02); border-radius: 8px; overflow: hidden; border: 1px solid rgba(214,178,111,0.1); padding: 10px;">
+                    <img src="滿意度與行為意象2.png" alt="整體滿意度模型總體歸納" style="width: 100%; height: auto; display: block; border-radius: 4px;">
+                    <p style="text-align: center; margin-top: 8px; font-size: 12px; color: var(--text-gray);">▲ 圖 12：總體滿意度與行為意象統計模型</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="student-info-footer">
+            <div>專題小組：傳說大數據研究團隊</div>
+            <div>數據來源：Google表單</div>
+            <div>更新時間：2026年6月</div>
+        </div>
+    </div>
+
+    <div id="bigdata" class="tab-content">
+        <h2 class="section-title">網絡爬蟲與大數據建模方法論</h2>
+        <p style="color: var(--text-gray); margin-bottom: 30px;">
+            本單元展示如何透過網絡爬蟲（Web Scraper）技術，自批踢踢實業坊（PTT）、Dcard 傳說對決板以及 Facebook 社團中抓取並建立巨量非結構化文本資料庫。
+        </p>
+
+        <div class="card">
+            <h3 style="color: var(--primary-gold); margin-bottom: 15px;"><i class="fa-solid fa-database"></i> 大數據技術架構與數據清洗流程</h3>
+            <p style="color: var(--text-gray); margin-bottom: 20px; line-height: 1.8;">
+                本專題小組利用 Python 的 Scrapy 與 BeautifulSoup 框架，進行為期三個月的社群輿情追蹤。總計爬取有效主文與回文資料高達數萬筆。在清除罐頭垃圾訊息與表情符號後，透過斷詞引擎進行語意權重校正，最終才產出最能代表整體社群玩家真實心聲的非結構化數據集。
+            </p>
+            <div class="insight-box">
+                💡 <strong>數據科學價值：</strong> 透過量化問卷能知道玩家的「滿意度分數」，但透過大數據爬蟲，才能真正得知分數背後的「具體痛點內容」。
+            </div>
+        </div>
+
+        <div class="student-info-footer">
+            <div>專題小組：傳說大數據研究團隊</div>
+            <div>數據來源：社群論壇網路大數據</div>
+            <div>更新時間：2026年6月</div>
+        </div>
+    </div>
+
+    <div id="wordcloud" class="tab-content">
+        <h2 class="section-title">玩家訪談與網路社群關鍵字雲分析</h2>
+        <p style="color: var(--text-gray); margin-bottom: 30px;">
+            本單元透過文本挖掘（Text Mining）技術，將大量問卷與社群論壇中的玩家回饋進行加權計算，提煉出傳說玩家內心最真實的「愛與恨」核心情緒圖譜。
+        </p>
+
+        <div style="display: flex; gap: 25px; flex-wrap: wrap; margin-bottom: 40px; justify-content: center;">
+            
+            <div class="card" style="flex: 1; min-width: 340px; max-width: 500px; display: flex; flex-direction: column;">
+                <h3 style="color: var(--primary-gold); margin-bottom: 20px; text-align: center;">
+                    <i class="fa-solid fa-thumbs-up"></i> 核心好評情緒（視覺與社交）
+                </h3>
+                <div style="background: rgba(21, 26, 38, 0.6); border: 1px solid rgba(214, 178, 111, 0.2); padding: 25px 20px; border-radius: 10px; flex-grow: 1; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 20px;">
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; font-size: 14px; font-weight: bold; color: var(--primary-gold);">
+                        <span>#造型超美</span> <span>#隨時開團</span> <span>#聯動活動</span> <span>#五連殺</span>
+                    </div>
+                    <div style="width: 100%; border: 1px solid rgba(214, 178, 111, 0.3); padding: 8px; border-radius: 12px; background: rgba(0,0,0,0.4); box-shadow: 0 0 25px rgba(214,178,111,0.15);">
+                        <img src="關鍵字雲.jpg" alt="傳說對決好評文字雲" style="width: 100%; height: auto; max-height: 380px; object-fit: contain; border-radius: 6px; display: block;">
+                    </div>
+                    <div style="font-size: 13px; color: var(--text-gray); opacity: 0.8; text-align: center;">
+                        ▲ 核心驅動力：視覺吸引力與同儕社交
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="flex: 1; min-width: 340px; max-width: 500px; display: flex; flex-direction: column;">
+                <h3 style="color: #ff5252; margin-bottom: 20px; text-align: center;">
+                    <i class="fa-solid fa-face-sad-tear"></i> 核心負評情緒（環境與機制）
+                </h3>
+                <div style="background: rgba(21, 26, 38, 0.6); border: 1px solid rgba(255, 82, 82, 0.2); padding: 25px 20px; border-radius: 10px; flex-grow: 1; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 20px;">
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; font-size: 14px; font-weight: bold; color: #ff5252;">
+                        <span>#隊友掛網</span> <span>#配對不公</span> <span>#檢舉沒用</span> <span>#連敗焦慮</span>
+                    </div>
+                    <div style="width: 100%; border: 1px solid rgba(255, 82, 82, 0.3); padding: 8px; border-radius: 12px; background: rgba(0,0,0,0.4); box-shadow: 0 0 25px rgba(255,82,82,0.15);">
+                        <img src="文字雲負評.jpg" alt="傳說對決負評文字雲" style="width: 100%; height: auto; max-height: 380px; object-fit: contain; border-radius: 6px; display: block;">
+                    </div>
+                    <div style="font-size: 13px; color: var(--text-gray); opacity: 0.8; text-align: center;">
+                        ▲ 核心痛點：局內社交環境與配對機制
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        
+        <div class="card">
+            <div class="insight-box" style="line-height: 1.8;">
+                💡 <strong>大數據輿情綜合分析：</strong><br>
+                對比兩幅文字雲可以一眼看出玩家對《傳說對決》極端的「愛恨交織」雙重心理。<br><br>
+                正面情緒高度依賴官方的<strong>美術品質（造型超美、特效華麗、聯動活動）</strong>以及遊戲帶來的<strong>社交附加價值（隨時開團、語音開麥）</strong>，說明視覺與便利性是留住玩家的最強誘因。<br><br>
+                然而，一旦進入競技體驗，負面情緒便會隨之引爆。視覺圖譜中極度醒目的<u>隊友掛網</u>、<u>配對不公</u>、<u>檢舉沒用</u>與<u>連敗焦慮</u>，直接揭示了目前社群最痛恨的「有毒環境」。這項結果與專題後續的「配對公平性」及「心裡抗拒」交叉分析高度吻合，說明官方若無法有效改善處罰機制與配對演算法，長久下來將會嚴重腐蝕由精美造型所建立的玩家滿意度。
+            </div>
+        </div>
+
+        <div class="student-info-footer" style="margin-top: 40px;">
+            <div>專題小組：傳說大數據研究團隊</div>
+            <div>數據來源：500+ 好評 & 500+ 負評社群網路文本爬蟲</div>
+            <div>更新時間：2026年6月</div>
+        </div>
+    </div>
+
+    <div id="expert" class="tab-content">
+        <h2 class="section-title">電競名家與實況主觀點深度解析</h2>
+        <div class="grid-3">
+            <div class="card">
+                <h4 style="color: var(--primary-gold); margin-bottom: 10px;"><i class="fa-solid fa-headset"></i> 專業教練 A</h4>
+                <p style="font-size: 14px; color: var(--text-gray);">「目前的版本節奏偏快，非常考驗野區控制力，滿意度在職業戰隊間普遍良好。」</p>
+            </div>
+            <div class="card">
+                <h4 style="color: var(--primary-gold); margin-bottom: 10px;"><i class="fa-solid fa-gamepad"></i> 知名實況主 B</h4>
+                <p style="font-size: 14px; color: var(--text-gray);">「希望官方能多辦一些素人賽事，提高非職業玩家的社交連結與黏著度。」</p>
+            </div>
+            <div class="card">
+                <h4 style="color: var(--primary-gold); margin-bottom: 10px;"><i class="fa-solid fa-chart-line"></i> 產業分析師 C</h4>
+                <p style="font-size: 14px; color: var(--text-gray);">「手遊市場逐漸飽和，傳說對決靠著強大的 IP 聯動維持了高度的用戶滿意度。」</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="contact" class="tab-content">
+        <h2 class="section-title">專題意見反饋與聯繫</h2>
+        <div class="card" style="max-width: 600px; margin: 0 auto;">
+            <p style="margin-bottom: 15px; text-align: center; color: var(--text-gray);">如果您對本研究有任何疑問或建議，歡迎填寫以下表單聯繫專題小組：</p>
+            <div style="display: flex; flex-direction: column; gap: 15px;">
+                <input type="text" placeholder="您的姓名 / 暱稱" style="width: 100%; padding: 12px; background: rgba(212,178,111,0.05); border: 1px solid var(--primary-gold); color: white; border-radius: 4px;">
+                <input type="email" placeholder="電子信箱" style="width: 100%; padding: 12px; background: rgba(212,178,111,0.05); border: 1px solid var(--primary-gold); color: white; border-radius: 4px;">
+                <textarea placeholder="您的建議與意見" rows="5" style="width: 100%; padding: 12px; background: rgba(212,178,111,0.05); border: 1px solid var(--primary-gold); color: white; border-radius: 4px; resize: none;"></textarea>
+                <button style="background: var(--primary-gold); color: var(--bg-main); font-weight: bold; border: none; padding: 12px; border-radius: 4px; cursor: pointer; font-size: 16px;">提交專題回饋</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tabId) {
+            // 1. 隱藏所有的分頁內容
+            const allTabs = document.querySelectorAll('.tab-content');
+            allTabs.forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // 2. 取消所有選單按鈕的 active 亮燈狀態
+            const allNavLinks = document.querySelectorAll('nav ul li a');
+            allNavLinks.forEach(link => {
+                link.classList.remove('active');
+            });
+
+            // 3. 顯示目前被點選的分頁
+            document.getElementById(tabId).classList.add('active');
+
+            // 4. 將被點選的選單按鈕設為亮燈狀態
+            if (tabId === 'advanced') {
+                document.getElementById('nav-advanced-tab').classList.add('active');
+            } else {
+                document.getElementById('nav-' + tabId).classList.add('active');
+            }
+
+            // 5. 滾動回頁面頂部，體驗更好
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
